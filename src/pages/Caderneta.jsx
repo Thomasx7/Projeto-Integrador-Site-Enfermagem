@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
+import { CheckCircle2, Clock, AlertTriangle, Info } from 'lucide-react'
 import { areaPorNascimento } from '../lib/areas'
 import { desmarcarDose, listarDoses, marcarDose } from '../lib/doses'
 import { garantirEu } from '../lib/pessoas'
@@ -11,6 +12,10 @@ import './caderneta.css'
 const ROTULO = { tomada: 'Tomada', a_tomar: 'A tomar', atrasada: 'Em atraso', futura: 'Futura' }
 const RESUMO = { em_dia: 'Em dia', a_tomar: 'A tomar', atrasada: 'Em atraso' }
 const dataBR = (x) => (typeof x === 'string' ? new Date(x + 'T00:00:00') : x).toLocaleDateString('pt-BR')
+
+// Letras do avatar: primeira letra das duas primeiras palavras do nome
+const iniciais = (nome) =>
+  nome.split(' ').filter(Boolean).slice(0, 2).map((p) => p[0].toUpperCase()).join('')
 
 // Texto da etiqueta de cada item
 function etiqueta(i) {
@@ -78,64 +83,98 @@ export default function Caderneta() {
   const lista = situacaoDaPessoa(atual.data_nascimento, area.chave, doses)
   const atrasadas = lista.filter((x) => x.resumo === 'atrasada').length
   const aTomar = lista.filter((x) => x.resumo === 'a_tomar').length
+  const emDia = lista.filter((x) => x.resumo === 'em_dia').length
   const hoje = new Date().toISOString().slice(0, 10)
 
   return (
     <>
       <h1>Caderneta de Vacinação</h1>
 
-      <div className="seletor">
-        {pessoas.map((p) => (
-          <button key={p.id} className={p.id === atual.id ? 'ativo' : ''} onClick={() => setParams({ pessoa: p.id })}>
+      {/* Seletor de pessoas com avatar de iniciais */}
+      <div className="cad-seletor">
+        {pessoas.map((p, idx) => (
+          <button
+            key={p.id}
+            className={p.id === atual.id ? 'ativo' : ''}
+            aria-pressed={p.id === atual.id}
+            onClick={() => setParams({ pessoa: p.id })}
+          >
+            <span className={`cad-av av-${idx % 4}`} aria-hidden="true">{iniciais(p.nome)}</span>
             {p.parentesco === 'eu' ? 'Eu' : p.nome.split(' ')[0]}
           </button>
         ))}
       </div>
 
-      <p><strong>{atual.nome}</strong> · {area.nome}</p>
-      <p className="cad-resumo">
-        <span className="cad-numero atrasada">{atrasadas}</span> em atraso ·{' '}
-        <span className="cad-numero a_tomar">{aTomar}</span> a tomar
+      <p className="cad-pessoa">
+        <strong>{atual.nome}</strong> <span className="chip chip-area">{area.nome}</span>
       </p>
-      <p className="cad-aviso">As regras ainda estão em revisão pela Enfermagem. Confirme sempre com a unidade de saúde.</p>
+
+      {/* key={atual.id}: ao trocar de pessoa, a animação de entrada roda de novo */}
+      <div className="cad-kpis" key={`k-${atual.id}`}>
+        <div className={emDia > 0 ? 'cad-kpi dia' : 'cad-kpi'} style={{ '--i': 0 }}>
+          <span className="cad-kpi-icone"><CheckCircle2 size={22} aria-hidden="true" /></span>
+          <div><b>{emDia}</b><span>em dia</span></div>
+        </div>
+        <div className={aTomar > 0 ? 'cad-kpi tomar' : 'cad-kpi'} style={{ '--i': 1 }}>
+          <span className="cad-kpi-icone"><Clock size={22} aria-hidden="true" /></span>
+          <div><b>{aTomar}</b><span>a tomar</span></div>
+        </div>
+        <div className={atrasadas > 0 ? 'cad-kpi atraso' : 'cad-kpi'} style={{ '--i': 2 }}>
+          <span className="cad-kpi-icone"><AlertTriangle size={22} aria-hidden="true" /></span>
+          <div><b>{atrasadas}</b><span>em atraso</span></div>
+        </div>
+      </div>
+
+      <p className="cad-aviso">
+        <Info size={20} aria-hidden="true" />
+        As regras ainda estão em revisão pela Enfermagem. Confirme sempre com a unidade de saúde.
+      </p>
       {erro && <p className="cad-erro" role="alert">{erro}</p>}
 
-      {lista.map(({ vacina: v, itens, resumo }) => (
-        <section key={v.chave} className={`cad-card ${resumo}`}>
-          <h2>{v.nome} <span className="cad-tag">{RESUMO[resumo]}</span></h2>
-          {v.obs && <p className="cad-obs">{v.obs}</p>}
-          {v.duvida && <p className="cad-duvida">{v.duvida}</p>}
-          <ul>
-            {itens.map((i) => (
-              <li key={i.id} className={`cad-item ${i.situacao}`}>
-                {v.tipo === 'doses' ? (
-                  <label>
-                    <input type="checkbox" checked={i.situacao === 'tomada'} onChange={() => alternar(v.chave, i)} />{' '}
-                    {i.rotulo}
-                  </label>
-                ) : (
-                  <span>{i.rotulo}</span>
-                )}
-                <span className="cad-tag">{etiqueta(i)}</span>
-              </li>
-            ))}
-          </ul>
-          {v.tipo === 'periodica' && (
-            <form className="cad-form" onSubmit={(e) => registrarData(e, v.chave)}>
-              <label>
-                Data da dose
-                <input type="date" name="dia" max={hoje} />
-              </label>
-              <button type="submit">Registrar</button>
-            </form>
-          )}
-        </section>
-      ))}
+      {/* Vacinas em duas colunas (uma só no celular) */}
+      <div className="cad-grade" key={`g-${atual.id}`}>
+        {lista.map(({ vacina: v, itens, resumo }, n) => (
+          <section key={v.chave} className={`cad-card ${resumo}`} style={{ '--i': n + 3 }}>
+            <div className="cad-cabeca">
+              <h2>{v.nome}</h2>
+              <span className={`cad-status ${resumo}`}>{RESUMO[resumo]}</span>
+            </div>
+            {v.obs && <p className="cad-obs">{v.obs}</p>}
+            {v.duvida && <p className="cad-duvida">{v.duvida}</p>}
+            <ul>
+              {itens.map((i) => (
+                <li key={i.id} className={`cad-item ${i.situacao}`}>
+                  {v.tipo === 'doses' ? (
+                    <label>
+                      <input type="checkbox" checked={i.situacao === 'tomada'} onChange={() => alternar(v.chave, i)} />
+                      {i.rotulo}
+                    </label>
+                  ) : (
+                    <span>{i.rotulo}</span>
+                  )}
+                  <span className="cad-tag">{etiqueta(i)}</span>
+                </li>
+              ))}
+            </ul>
+            {v.tipo === 'periodica' && (
+              <form className="cad-form" onSubmit={(e) => registrarData(e, v.chave)}>
+                <label>
+                  Data da dose
+                  <input type="date" name="dia" max={hoje} />
+                </label>
+                <button type="submit">Registrar</button>
+              </form>
+            )}
+          </section>
+        ))}
+      </div>
 
-      <h2>Informações importantes</h2>
-      <ul className="cad-info">
-        {INFORMATIVAS[area.chave].map((t) => <li key={t}>{t}</li>)}
-      </ul>
+      <section className="cad-infos">
+        <h2>Informações importantes</h2>
+        <ul className="cad-info">
+          {INFORMATIVAS[area.chave].map((t) => <li key={t}>{t}</li>)}
+        </ul>
+      </section>
     </>
   )
 }

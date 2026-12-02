@@ -10,6 +10,8 @@
   --texto-suave: #4a646b;
   --borda: #6f8d93;
   --sol: #f5b83d;
+  --raio: 20px;
+  --sombra: 0 4px 18px rgba(10, 61, 71, 0.08);
 
   /* situação das vacinas: verde = em dia, vermelho = em atraso */
   --em-dia: #1f7a52;
@@ -29,7 +31,8 @@
 
 body {
   margin: 0;
-  background: var(--fundo);
+  background: linear-gradient(160deg, #eaf5f5 0%, var(--fundo) 45%, #f6f9f8 100%);
+  background-attachment: fixed;
   color: var(--texto);
   font: 1.125rem/1.55 var(--fonte-texto); /* 18px: confortável para idosos */
 }

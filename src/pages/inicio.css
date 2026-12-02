@@ -1,26 +1,71 @@
-/* Grade de cartões: quantos couberem na largura da tela */
-.pessoas-grid {
-  list-style: none; padding: 0; margin: 20px 0;
-  display: grid; gap: 16px;
-  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+/* Banner de boas-vindas */
+.inicio-banner {
+  background: var(--mar-700); color: #fff;
+  border-radius: var(--raio); padding: 28px 32px;
+  display: flex; justify-content: space-between; align-items: center;
+  gap: 16px; flex-wrap: wrap;
 }
-.pessoa-card {
-  background: #fff; padding: 20px; border-radius: 16px;
-  display: grid; gap: 6px; border-top: 6px solid var(--mar-600);
-}
-.pessoa-card span { color: #4a6a70; }
-.pessoa-area { color: var(--mar-700); font-weight: 700; }
-.pessoa-card a {
-  margin-top: 8px; text-align: center; text-decoration: none; font-weight: 700;
-  padding: 10px; border-radius: 999px; background: var(--mar-700); color: #fff;
+.inicio-banner h1 { color: #fff; margin: 0; }
+.inicio-banner p { margin: 6px 0 0; color: #cfe6e8; }
+.banner-data {
+  background: rgba(255, 255, 255, 0.16); border-radius: 999px;
+  padding: 8px 16px; font-size: 0.95rem; text-transform: capitalize;
 }
 
-/* Botões para trocar de pessoa */
+/* Grade de cartões: todos da mesma linha ficam com a mesma altura */
+.pessoas-grid {
+  list-style: none; padding: 0; margin: 24px 0;
+  display: grid; gap: 18px; align-items: stretch;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+}
+/* flex em coluna + margin-top:auto no botão = botão sempre embaixo */
+.pessoa-card {
+  background: var(--papel); padding: 22px; border-radius: var(--raio);
+  box-shadow: var(--sombra); display: flex; flex-direction: column; gap: 14px;
+}
+.pessoa-topo { display: flex; align-items: center; gap: 14px; }
+.pessoa-topo strong { display: block; color: var(--mar-900); }
+.pessoa-sub { color: var(--texto-suave); font-size: 0.95rem; }
+.avatar {
+  width: 46px; height: 46px; border-radius: 50%; flex-shrink: 0;
+  background: var(--agua-100); color: var(--mar-900); font-weight: 700;
+  display: flex; align-items: center; justify-content: center;
+}
+
+.chip {
+  align-self: flex-start; border-radius: 999px;
+  padding: 4px 12px; font-size: 0.85rem; font-weight: 700;
+}
+.chip-area { background: var(--agua-100); color: var(--mar-900); }
+
+/* Três caixinhas de resumo. Vermelho só para "em atraso", verde para "em dia" */
+.resumo { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.res {
+  background: #f1f5f5; color: #8aa0a5; border-radius: 14px;
+  padding: 10px 6px; text-align: center; display: grid; gap: 2px;
+}
+.res b { font-size: 1.5rem; line-height: 1; font-family: var(--fonte-titulo); }
+.res span { font-size: 0.75rem; }
+.res-dia { background: var(--em-dia-fundo); color: var(--em-dia); }
+.res-tomar { background: #fdf1d3; color: #6b4a07; }
+.res-atraso { background: var(--atraso-fundo); color: var(--atraso); }
+
+.pessoa-card a {
+  margin-top: auto; text-align: center; text-decoration: none; font-weight: 700;
+  padding: 10px; border-radius: 999px; background: var(--mar-700); color: #fff;
+}
+.pessoa-card a:hover { background: var(--mar-900); color: #fff; }
+.inicio-aviso { color: var(--texto-suave); font-size: 0.9rem; }
+
+/* Botões para trocar de pessoa (usados também em Minha área) */
 .seletor { display: flex; gap: 8px; flex-wrap: wrap; margin: 16px 0; }
 .seletor button {
   font: inherit; cursor: pointer; padding: 10px 18px; border-radius: 999px;
   background: #fff; border: 2px solid var(--mar-600); color: var(--mar-900);
 }
 .seletor button.ativo { background: var(--mar-700); color: #fff; }
-.area-painel { background: #fff; padding: 24px; border-radius: 16px; max-width: 460px; }
+.area-painel {
+  background: var(--papel); padding: 24px; border-radius: var(--raio);
+  box-shadow: var(--sombra); max-width: 460px;
+}
 .area-painel h2 { margin-top: 0; color: var(--mar-700); }

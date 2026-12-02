@@ -1,23 +1,165 @@
-.cad-resumo { font-size: 1.1rem; }
-.cad-numero { font-weight: 700; font-size: 1.4rem; }
-.cad-numero.atrasada { color: #b3261e; } /* vermelho: só para "em atraso" */
-.cad-numero.a_tomar { color: #8a5a00; }
-.cad-aviso { background: #fff8e1; padding: 10px 14px; border-radius: 10px; }
+/* ---------- Animações (todas desligam se a pessoa pediu menos movimento) ---------- */
+@keyframes subir {
+  from { opacity: 0; transform: translateY(14px); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes pop {
+  0% { transform: scale(1); }
+  50% { transform: scale(1.25); }
+  100% { transform: scale(1); }
+}
+
+/* Entrada escalonada: cada cartão atrasa um pouquinho (--i vem do JSX) */
+/* "backwards" (e não "both") para o efeito de hover continuar funcionando depois */
+.cad-kpi, .cad-card {
+  animation: subir 0.45s ease backwards;
+  animation-delay: calc(var(--i, 0) * 70ms);
+}
+
+/* ---------- Seletor de pessoas ---------- */
+.cad-seletor { display: flex; gap: 8px; flex-wrap: wrap; margin: 16px 0; }
+.cad-seletor button {
+  font: inherit; cursor: pointer; display: flex; align-items: center; gap: 8px;
+  padding: 5px 18px 5px 5px; border-radius: 999px;
+  background: var(--papel); color: var(--mar-900); border: 1px solid #d3e3e4;
+  transition: transform 0.15s, background 0.15s, box-shadow 0.15s;
+}
+.cad-seletor button:hover { transform: translateY(-2px); box-shadow: var(--sombra); }
+.cad-seletor button.ativo { background: var(--mar-700); color: #fff; border-color: var(--mar-700); }
+.cad-av {
+  width: 32px; height: 32px; border-radius: 50%; flex-shrink: 0;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 0.8rem; font-weight: 700; color: var(--mar-900);
+}
+.av-0 { background: var(--agua-100); }
+.av-1 { background: #fdf1d3; }
+.av-2 { background: var(--em-dia-fundo); }
+.av-3 { background: #e6e4f7; }
+.cad-seletor button.ativo .cad-av { background: #fff; }
+
+.cad-pessoa { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin: 0 0 14px; }
+.cad-pessoa .chip { margin: 0; }
+
+/* ---------- Três números com ícone. Vermelho só para "em atraso" ---------- */
+.cad-kpis { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin-bottom: 16px; }
+.cad-kpi {
+  background: var(--papel); border: 1px solid #e3ecec; border-radius: 18px;
+  padding: 14px 16px; display: flex; align-items: center; gap: 12px;
+  box-shadow: 0 4px 14px rgba(10, 61, 71, 0.06);
+  transition: transform 0.2s, box-shadow 0.2s;
+}
+.cad-kpi:hover { transform: translateY(-3px); box-shadow: 0 10px 24px rgba(10, 61, 71, 0.12); }
+.cad-kpi-icone {
+  width: 42px; height: 42px; border-radius: 12px; flex-shrink: 0;
+  display: flex; align-items: center; justify-content: center;
+  background: #eef3f3; color: #8aa0a5;
+}
+.cad-kpi b { display: block; font-family: var(--fonte-titulo); font-size: 1.9rem; line-height: 1; color: #8aa0a5; }
+.cad-kpi span { font-size: 0.85rem; color: #6b8388; }
+.cad-kpi.dia .cad-kpi-icone { background: var(--em-dia-fundo); color: var(--em-dia); }
+.cad-kpi.dia b, .cad-kpi.dia span { color: var(--em-dia); }
+.cad-kpi.tomar .cad-kpi-icone { background: #fdf1d3; color: #6b4a07; }
+.cad-kpi.tomar b, .cad-kpi.tomar span { color: #6b4a07; }
+.cad-kpi.atraso .cad-kpi-icone { background: var(--atraso-fundo); color: var(--atraso); }
+.cad-kpi.atraso b, .cad-kpi.atraso span { color: var(--atraso); }
+
+/* ---------- Aviso da Enfermagem ---------- */
+.cad-aviso {
+  display: flex; gap: 10px; align-items: center;
+  background: #fff8e1; border: 1px solid #f3e2a8; color: #5a4306;
+  padding: 10px 14px; border-radius: 14px; font-size: 0.95rem;
+}
+.cad-aviso svg { flex-shrink: 0; }
 .cad-erro { color: #8a4b00; font-weight: 700; }
-.cad-card { background: #fff; padding: 18px; border-radius: 16px; margin: 14px 0; max-width: 560px; border-left: 8px solid #9aa9ac; }
-.cad-card.em_dia { border-left-color: #1f7a4d; }
-.cad-card.a_tomar { border-left-color: var(--sol); }
-.cad-card.atrasada { border-left-color: #b3261e; }
-.cad-card h2 { margin: 0 0 8px; font-size: 1.15rem; }
-.cad-card ul, .cad-info { list-style: none; padding: 0; margin: 8px 0 0; }
-.cad-item { display: flex; justify-content: space-between; gap: 12px; padding: 8px 0; border-top: 1px solid #e3ecec; }
-.cad-tag { font-size: 0.85rem; color: #4a6a70; font-weight: 400; }
-.cad-item.atrasada .cad-tag { color: #b3261e; font-weight: 700; }
-.cad-item.tomada .cad-tag { color: #1f7a4d; }
-.cad-obs { color: #4a6a70; font-size: 0.9rem; margin: 0; }
-.cad-duvida { background: #fff8e1; padding: 8px 12px; border-radius: 8px; font-size: 0.9rem; }
-.cad-form { display: flex; gap: 10px; align-items: end; margin-top: 12px; }
+
+/* ---------- Cartões de vacina: 2 colunas no computador, 1 no celular ---------- */
+.cad-grade {
+  display: grid; gap: 16px; margin: 18px 0; align-items: start;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr));
+}
+.cad-card {
+  background: var(--papel); border: 1px solid #e3ecec; border-radius: 18px;
+  padding: 18px 20px; box-shadow: 0 4px 14px rgba(10, 61, 71, 0.06);
+  transition: transform 0.2s, box-shadow 0.2s;
+}
+.cad-card:hover { transform: translateY(-3px); box-shadow: 0 10px 24px rgba(10, 61, 71, 0.12); }
+
+.cad-cabeca { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
+.cad-cabeca h2 { margin: 0; font-size: 1.1rem; }
+.cad-status {
+  flex-shrink: 0; border-radius: 999px; padding: 3px 12px;
+  font-size: 0.8rem; font-weight: 700; background: #eef3f3; color: var(--texto-suave);
+  transition: background 0.3s, color 0.3s;
+}
+.cad-status.em_dia { background: var(--em-dia-fundo); color: var(--em-dia); }
+.cad-status.a_tomar { background: #fdf1d3; color: #6b4a07; }
+.cad-status.atrasada { background: var(--atraso-fundo); color: var(--atraso); }
+
+.cad-card ul, .cad-info { list-style: none; padding: 0; margin: 10px 0 0; }
+.cad-item {
+  display: flex; justify-content: space-between; align-items: center; gap: 12px;
+  padding: 10px 6px; margin: 0 -6px; border-top: 1px solid #e3ecec; border-radius: 10px;
+  transition: background 0.15s;
+}
+.cad-item:hover { background: #f4f9f9; }
+.cad-item label { display: flex; align-items: center; gap: 12px; cursor: pointer; }
+.cad-tag { font-size: 0.85rem; color: var(--texto-suave); text-align: right; }
+.cad-item.atrasada .cad-tag { color: var(--atraso); font-weight: 700; }
+.cad-item.tomada .cad-tag { color: var(--em-dia); }
+
+/* ---------- Caixinha de marcar personalizada ---------- */
+.cad-item input[type='checkbox'] {
+  appearance: none; -webkit-appearance: none;
+  width: 24px; height: 24px; flex-shrink: 0; margin: 0; cursor: pointer;
+  border: 2px solid #7fa0a6; border-radius: 8px; background: #fff;
+  display: inline-grid; place-content: center;
+  transition: background 0.15s, border-color 0.15s;
+}
+.cad-item input[type='checkbox']:hover { border-color: var(--mar-700); }
+/* o "certo" é desenhado com clip-path e cresce ao marcar */
+.cad-item input[type='checkbox']::before {
+  content: ''; width: 12px; height: 12px; background: #fff;
+  clip-path: polygon(14% 44%, 0 65%, 50% 100%, 100% 16%, 80% 0%, 43% 62%);
+  transform: scale(0); transition: transform 0.15s;
+}
+.cad-item input[type='checkbox']:checked {
+  background: var(--em-dia); border-color: var(--em-dia);
+  animation: pop 0.25s ease;
+}
+.cad-item input[type='checkbox']:checked::before { transform: scale(1); }
+/* contorno visível para quem usa o teclado */
+.cad-item input[type='checkbox']:focus-visible { outline: 3px solid var(--mar-600); outline-offset: 2px; }
+
+.cad-obs { color: var(--texto-suave); font-size: 0.9rem; margin: 8px 0 0; }
+.cad-duvida { background: #fff8e1; padding: 8px 12px; border-radius: 10px; font-size: 0.9rem; }
+
+.cad-form { display: flex; gap: 10px; align-items: end; margin-top: 12px; flex-wrap: wrap; }
 .cad-form label { display: grid; gap: 4px; font-weight: 700; }
 .cad-form input { font: inherit; padding: 8px; border: 2px solid var(--mar-600); border-radius: 10px; }
-.cad-form button { font: inherit; padding: 10px 18px; border: 0; border-radius: 999px; background: var(--mar-700); color: #fff; cursor: pointer; }
-.cad-info li { padding: 6px 0; }
+.cad-form button {
+  font: inherit; padding: 10px 18px; border: 0; border-radius: 999px;
+  background: var(--mar-700); color: #fff; cursor: pointer;
+  transition: background 0.15s, transform 0.15s;
+}
+.cad-form button:hover { background: var(--mar-900); transform: translateY(-1px); }
+
+/* ---------- Informações importantes ---------- */
+.cad-infos {
+  background: var(--papel); border: 1px solid #e3ecec; border-radius: 18px;
+  padding: 18px 22px; box-shadow: 0 4px 14px rgba(10, 61, 71, 0.06);
+}
+.cad-infos h2 { margin: 0 0 4px; font-size: 1.15rem; }
+.cad-info li { padding: 8px 0; border-top: 1px solid #e3ecec; }
+.cad-info li:first-child { border-top: 0; }
+
+/* ---------- Celular ---------- */
+@media (max-width: 520px) {
+  .cad-kpi { flex-direction: column; align-items: flex-start; gap: 8px; padding: 12px; }
+}
+
+/* Quem pede menos movimento no aparelho não vê animação nenhuma */
+@media (prefers-reduced-motion: reduce) {
+  .cad-kpi, .cad-card, .cad-item input[type='checkbox']:checked { animation: none; }
+  .cad-kpi, .cad-card, .cad-seletor button, .cad-form button { transition: none; }
+  .cad-kpi:hover, .cad-card:hover, .cad-seletor button:hover { transform: none; }
+}

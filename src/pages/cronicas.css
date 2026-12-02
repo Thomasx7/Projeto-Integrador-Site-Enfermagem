@@ -1,13 +1,182 @@
-.cr-lista { list-style: disc !important; padding-left: 22px !important; }
-.cr-form { display: grid; gap: 12px; max-width: 460px; background: #fff; padding: 18px; border-radius: 16px; margin: 12px 0; }
-.cr-form label, .cr-form legend { font-weight: 700; display: grid; gap: 4px; }
-.cr-form input[type='text'], .cr-form input:not([type]), .cr-form input[type='time'] {
-  font: inherit; padding: 10px; border: 2px solid var(--mar-600); border-radius: 10px; margin-right: 8px;
+.cr-titulo { margin: 22px 0 10px; }
+
+/* ---------- Doenças: etiquetas de escolher (marcada = azul com "certo") ---------- */
+.cr-chips { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 16px; }
+.cr-chip {
+  font: inherit; cursor: pointer; display: inline-flex; align-items: center; gap: 6px;
+  padding: 9px 18px; border-radius: 999px;
+  background: var(--papel); color: var(--mar-900); border: 1px solid #d3e3e4;
+  transition: transform 0.15s, background 0.15s, box-shadow 0.15s;
 }
-.cr-form fieldset { border: 0; padding: 0; }
-.cr-dia { display: inline-flex !important; margin-right: 10px; font-weight: 400 !important; }
-.cr-form button[type='submit'] { font: inherit; padding: 12px; border: 0; border-radius: 999px; background: var(--mar-700); color: #fff; cursor: pointer; }
-.cr-remedios { list-style: none; padding: 0; }
-.alarme { position: fixed; top: 12px; left: 50%; transform: translateX(-50%); z-index: 50; display: grid; gap: 8px; width: min(92vw, 520px); }
-.alarme-item { background: var(--sol); color: var(--mar-900); padding: 14px 16px; border-radius: 14px; display: flex; justify-content: space-between; gap: 12px; align-items: center; box-shadow: 0 6px 20px rgba(0,0,0,.25); }
-.alarme-item button { font: inherit; padding: 8px 16px; border: 0; border-radius: 999px; background: var(--mar-900); color: #fff; cursor: pointer; }
+.cr-chip:hover { transform: translateY(-2px); box-shadow: var(--sombra); }
+.cr-chip.ativo { background: var(--mar-700); color: #fff; border-color: var(--mar-700); }
+
+/* "Outra doença" já cadastrada */
+.cr-outra {
+  display: flex; align-items: center; gap: 12px; flex-wrap: wrap;
+  background: var(--papel); border: 1px solid #e3ecec; border-radius: 16px; padding: 12px 16px;
+}
+.cr-outra p { width: 100%; margin: 0; }
+
+/* ---------- Cartões das doenças ---------- */
+.cr-doencas {
+  display: grid; gap: 16px; margin: 16px 0; align-items: start;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 380px), 1fr));
+}
+.cr-doenca-topo { display: flex; align-items: center; gap: 12px; margin-bottom: 8px; }
+.cr-doenca-topo h2 { margin: 0; font-size: 1.2rem; }
+.cr-icone {
+  width: 42px; height: 42px; border-radius: 12px; flex-shrink: 0;
+  display: flex; align-items: center; justify-content: center;
+  background: var(--agua-100); color: var(--mar-900);
+}
+.cr-icone.amber { background: #fdf1d3; color: #6b4a07; }
+
+.cr-bloco { margin-top: 12px; border-radius: 14px; padding: 10px 14px; background: #f4f9f9; }
+.cr-bloco h3 { margin: 0 0 4px; font-size: 1rem; display: flex; align-items: center; gap: 8px; }
+/* sinais de alerta em âmbar: o vermelho fica só para "em atraso" */
+.cr-bloco.alerta { background: #fff8e1; }
+.cr-bloco.alerta h3 { color: #6b4a07; }
+.cr-lista { list-style: disc !important; padding-left: 22px !important; margin: 4px 0 0 !important; }
+.cr-lista li { padding: 2px 0; }
+
+/* ---------- Formulário do remédio ---------- */
+.cr-form {
+  display: grid; gap: 16px; max-width: 640px; margin: 12px 0 18px;
+  background: var(--papel); border: 1px solid #e3ecec; border-radius: 18px; padding: 20px;
+  box-shadow: 0 4px 14px rgba(10, 61, 71, 0.06);
+}
+.cr-linha { display: grid; gap: 12px; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.cr-campo { display: grid; gap: 4px; font-weight: 700; }
+.cr-form input[type='text'], .cr-form input:not([type]), .cr-form input[type='time'] {
+  font: inherit; padding: 10px 12px; border: 2px solid #c9dcde; border-radius: 12px;
+  background: #fff; transition: border-color 0.15s;
+}
+.cr-form input:hover { border-color: var(--mar-600); }
+.cr-form fieldset { border: 0; padding: 0; margin: 0; }
+.cr-form legend { font-weight: 700; margin-bottom: 8px; padding: 0; }
+.cr-horarios { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+
+/* Dias da semana: bolinhas que acendem ao marcar (a caixinha de verdade fica escondida) */
+.cr-dias { display: flex; gap: 8px; flex-wrap: wrap; }
+.cr-dia { position: relative; cursor: pointer; }
+.cr-dia input { position: absolute; opacity: 0; width: 100%; height: 100%; margin: 0; cursor: pointer; }
+.cr-dia span {
+  display: inline-block; padding: 8px 14px; border-radius: 999px;
+  border: 1px solid #d3e3e4; background: #fff; color: var(--mar-900);
+  transition: background 0.15s, color 0.15s, transform 0.15s;
+}
+.cr-dia:hover span { transform: translateY(-2px); }
+.cr-dia input:checked + span { background: var(--mar-700); color: #fff; border-color: var(--mar-700); }
+.cr-dia input:focus-visible + span { outline: 3px solid var(--mar-600); outline-offset: 2px; }
+
+.cr-salvar {
+  font: inherit; font-weight: 700; padding: 12px; border: 0; border-radius: 999px;
+  background: var(--mar-700); color: #fff; cursor: pointer;
+  transition: background 0.15s, transform 0.15s;
+}
+.cr-salvar:hover { background: var(--mar-900); transform: translateY(-1px); }
+
+/* Botão discreto (remover, + horário) */
+.cr-ghost {
+  font: inherit; cursor: pointer; display: inline-flex; align-items: center; gap: 6px;
+  padding: 8px 14px; border-radius: 999px; background: transparent;
+  color: var(--mar-900); border: 1px solid #b9d0d3; transition: background 0.15s;
+}
+.cr-ghost:hover { background: var(--agua-100); }
+
+/* ---------- Lista de remédios ---------- */
+.cr-remedios { list-style: none; padding: 0; margin: 8px 0; display: grid; gap: 12px; max-width: 640px; }
+.cr-remedio { display: flex; align-items: center; gap: 14px; margin: 0; }
+.cr-remedio-info { flex: 1; min-width: 0; }
+.cr-dose { color: var(--texto-suave); }
+.cr-horas { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 6px; }
+.cr-hora-chip {
+  display: inline-flex; align-items: center; gap: 4px;
+  background: var(--agua-100); color: var(--mar-900);
+  border-radius: 999px; padding: 3px 10px; font-size: 0.85rem; font-weight: 700;
+}
+
+/* ---------- Alarme na tela (mesmo de antes, agora com entrada suave) ---------- */
+@keyframes alarme-entra {
+  from { opacity: 0; transform: translate(-50%, -16px); }
+  to { opacity: 1; transform: translate(-50%, 0); }
+}
+.alarme {
+  position: fixed; top: 12px; left: 50%; transform: translateX(-50%); z-index: 50;
+  display: grid; gap: 8px; width: min(92vw, 520px);
+  animation: alarme-entra 0.3s ease;
+}
+.alarme-item {
+  background: var(--sol); color: var(--mar-900); padding: 14px 16px; border-radius: 16px;
+  display: flex; justify-content: space-between; gap: 12px; align-items: center;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.25);
+}
+.alarme-item button {
+  font: inherit; padding: 8px 16px; border: 0; border-radius: 999px;
+  background: var(--mar-900); color: #fff; cursor: pointer;
+}
+
+/* ---------- Celular ---------- */
+@media (max-width: 520px) {
+  .cr-linha { grid-template-columns: 1fr; }
+  .cr-remedio { flex-wrap: wrap; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .alarme { animation: none; }
+  .cr-chip, .cr-dia span, .cr-salvar { transition: none; }
+  .cr-chip:hover, .cr-dia:hover span, .cr-salvar:hover { transform: none; }
+}
+
+/* ---------- Confirmação de remover dentro do cartão ---------- */
+@keyframes confirma-entra {
+  from { opacity: 0; transform: translateX(8px); }
+  to { opacity: 1; transform: none; }
+}
+.cr-remedio.confirmando { border-color: var(--sol); background: #fffdf3; }
+/* Os dois botões em cima e a pergunta embaixo, centralizada */
+.cr-confirma {
+  display: grid; grid-template-columns: auto auto; gap: 8px; justify-items: stretch;
+  color: var(--mar-900); animation: confirma-entra 0.2s ease;
+}
+.cr-confirma span {
+  grid-column: 1 / -1; grid-row: 2;
+  text-align: center; font-size: 0.9rem; font-weight: 700;
+}
+/* botão escuro (e não vermelho): o vermelho fica só para "em atraso" */
+.cr-sim {
+  font: inherit; cursor: pointer; padding: 8px 14px; border: 0; border-radius: 999px;
+  background: var(--mar-900); color: #fff; transition: background 0.15s;
+}
+.cr-sim:hover { background: var(--mar-700); }
+
+@media (prefers-reduced-motion: reduce) {
+  .cr-confirma { animation: none; }
+}
+
+/* ---------- Editar remédio ---------- */
+.cr-acoes { display: flex; gap: 8px; flex-wrap: wrap; justify-content: flex-end; }
+/* o formulário ganha contorno âmbar enquanto edita */
+.cr-form.editando { border-color: var(--sol); box-shadow: 0 0 0 3px #fdf1d3; }
+.cr-editando {
+  display: flex; align-items: center; gap: 8px;
+  background: #fff8e1; color: #5a4306; font-weight: 700;
+  border-radius: 12px; padding: 8px 12px;
+}
+.cr-cancelar-edicao { justify-self: center; }
+.cr-remedio.sendo-editado { border-color: var(--sol); background: #fffdf3; }
+
+/* ---------- Horário com botão X para tirar ---------- */
+.cr-hora-item { display: inline-flex; align-items: center; gap: 4px; }
+.cr-x {
+  width: 30px; height: 30px; flex-shrink: 0; cursor: pointer;
+  display: inline-flex; align-items: center; justify-content: center;
+  border-radius: 50%; border: 1px solid #b9d0d3; background: #fff; color: var(--mar-900);
+  transition: background 0.15s, transform 0.15s;
+}
+.cr-x:hover { background: var(--agua-100); transform: scale(1.08); }
+@media (prefers-reduced-motion: reduce) {
+  .cr-x { transition: none; }
+  .cr-x:hover { transform: none; }
+}
